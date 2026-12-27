@@ -92,6 +92,30 @@ python evals/run_eval.py
 
 The eval runs 50 made-up scenarios (20 stock-outs, 15 reorders, 15 safe) through the whole graph and checks the flags, order quantities, supplier rules and explanations. `stocksense prepare` also compares LightGBM with the baseline on the last 14 days and saves the result to `data/forecast_metrics.json`.
 
+## Results
+
+**Forecast** on M5 store CA_1, 300 items, last 14 days:
+
+| model | RMSE | MAE | WAPE | p10-p90 coverage |
+|---|---|---|---|---|
+| LightGBM | 1.804 | 1.080 | 0.656 | 80% |
+| 28-day moving average | 1.887 | 1.107 | 0.673 | 86% |
+
+Over six 14-day periods (29 Feb to 22 May 2016) LightGBM had the lower RMSE every time, by 5% on average (3% to 8%).
+
+**Agent** on the 50 scenarios with `gemini-3.5-flash-lite`, 35 of them at risk:
+
+| check | result |
+|---|---|
+| scenarios flagged correctly | 50 of 50 |
+| supplier policy looked up | 35 of 35 |
+| orders follow MOQ and case pack | 35 of 35 |
+| order quantity close to expected | 34 of 35 |
+| needed the fallback | 0 of 35 |
+| tokens per at-risk item | about 2,900 |
+
+The scenarios have steady demand, clear answers and use the moving average forecast, so they are easier than real data. The flags come from the Python risk logic. Wrong MOQ or case pack values are rejected in code, so the fallback row is the best measure of the LLM.
+
 ## Limitations
 
 - Stock, lead times, costs and supplier policies are simulated.
