@@ -1,0 +1,9 @@
+.git
+.venv
+.env
+data/raw
+data/sample_m5
+data/*.db
+data/*.pkl
+**/__pycache__
+*.egg-info
